@@ -1,22 +1,17 @@
-# Simple workflow for deploying static content to GitHub Pages
-name: Make apk file
+# Собирает APK и веб-версию, веб-версию публикует на GitHub Pages
+name: Build apk and web
 
 on:
-  # Runs on pushes targeting the default branch
   push:
     branches: ["main"]
-
-  # Allows you to run this workflow manually from the Actions
+  # Ручной запуск во вкладке Actions
   workflow_dispatch:
 
-# Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages
 permissions:
   contents: read
   pages: write
   id-token: write
 
-# Allow only one concurrent deployment, skipping runs queued between the run in-progress and latest queued.
-# However, do NOT cancel in-progress runs as we want to allow these production deployments to complete.
 concurrency:
   group: "pages"
   cancel-in-progress: false
@@ -25,22 +20,44 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-    - name: Checkout
-      uses: actions/checkout@v4
-    
-    - name: Build flutter apk
-      uses: subosito/flutter-action@v2.14.0
-      with:
-        flutter-version: "3.47.4"
-    - run: flutter pub get
+      - name: Checkout
+        uses: actions/checkout@v4
 
-    - run: flutter create .
-    - run: flutter build apk --release
-    
-    - name: Upload artifacts
-    
-      uses: actions/upload-artifact@v7
-      with:
+      - name: Install Flutter
+        uses: subosito/flutter-action@v2.14.0
+        with:
+          flutter-version: "3.47.4"
+
+      - run: flutter pub get
+      - run: flutter create .
+      - run: flutter test
+
+      - name: Build apk
+        run: flutter build apk --release
+
+      - name: Upload apk
+        uses: actions/upload-artifact@v7
+        with:
           name: flutter-apk
           path: build/app/outputs/flutter-apk/
-    
+
+      - name: Build web
+        run: flutter build web --release --base-href /fly/
+
+      - name: Upload web
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/web
+
+  # Публикация сайта, только из основной ветки
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
