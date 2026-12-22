@@ -6,15 +6,18 @@ plugins {
 
 android {
     namespace = "com.veronika943.fly"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = 37 // минимум для flutter_local_notifications
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
+        // Нужно для flutter_local_notifications
+        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
 
     defaultConfig {
+        multiDexEnabled = true
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
         applicationId = "com.veronika943.flyy"
         // You can update the following values to match your application needs.
@@ -42,6 +45,10 @@ kotlin {
     compilerOptions {
         jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
     }
+}
+
+dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 }
 
 flutter {
