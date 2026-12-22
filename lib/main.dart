@@ -2,6 +2,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
+import 'auth_page.dart';
+import 'posts_page.dart';
+
 void main() {
   runApp(const MyApp());
 }
@@ -21,6 +24,8 @@ class MyApp extends StatelessWidget {
       routes: {
         '/': (context) => const HomePage(),
         '/second': (context) => const SecondPage(),
+        '/auth': (context) => const AuthPage(),
+        '/posts': (context) => const PostsPage(),
       },
     );
   }
@@ -168,6 +173,16 @@ class _HomePageState extends State<HomePage> {
                 );
               },
               child: const Text('Открыть второй экран'),
+            ),
+            const SizedBox(height: 12),
+            ElevatedButton(
+              onPressed: () => Navigator.pushNamed(context, '/auth'),
+              child: const Text('Вход через Firebase'),
+            ),
+            const SizedBox(height: 12),
+            ElevatedButton(
+              onPressed: () => Navigator.pushNamed(context, '/posts'),
+              child: const Text('GetX и HTTP'),
             ),
           ],
         ),
